@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dubai Interactive Map — Complete Guide</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+        
+        #map {
+            position: absolute;
+            left: 0;
+            right: 400px;
+            top: 0;
+            bottom: 0;
+            z-index: 1;
+        }
+        
+        #sidebar {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 400px;
+            height: 100%;
+            background: #f9f9f9;
+            box-shadow: -4px 0 16px rgba(0, 0, 0, 0.12);
+            overflow-y: auto;
+            padding: 20px;
+            z-index: 2;
+        }
+        
+        .header {
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 22px;
+            margin: 0 0 8px;
+            color: #0b4670;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .search-container {
+            margin-bottom: 20px;
+        }
+        
+        #search {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .filter-container {
+            margin-bottom: 20px;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .filter-btn {
+            padding: 6px 12px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .filter-btn.active {
+            background: #0b4670;
+            color: white;
+            border-color: #0b4670;
+        }
+        
+        .filter-btn:hover {
+            background: #e6f0f7;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-title {
+            font-size: 16px;
+            margin: 0 0 15px;
+            color: #0b4670;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .section-title i {
+            font-size: 14px;
+            color: #888;
+        }
+        
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        .legend-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: white;
+        }
+        
+        .price-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        .price-table th, .price-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .price-table th {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .progress-container {
+            margin-bottom: 15px;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0b4670, #1c79c0);
+            border-radius: 4px;
+        }
+        
+        .info-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .download-btn {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #0b4670;
+            color: #fff;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 14px;
+            margin-top: 10px;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s;
+        }
+        
+        .download-btn:hover {
+            background: #083354;
+        }
+        
+        .note {
+            font-size: 12px;
+            color: #888;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+        
+        .marker-popup {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .popup-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #0b4670;
+        }
+        
+        .popup-details {
+            margin: 8px 0;
+        }
+        
+        .popup-source {
+            font-style: italic;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .cluster-marker {
+            background-color: #0b4670;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 0 0 0 3px rgba(11, 70, 112, 0.3);
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        @media (max-width: 992px) {
+            #map {
+                right: 0;
+                bottom: 40%;
+            }
+            
+            #sidebar {
+                width: 100%;
+                height: 40%;
+                top: 60%;
+                right: 0;
+                box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    
+    <div id="sidebar">
+        <div class="header">
+            <h1>Dubai Interactive Map</h1>
+            <div class="subtitle">Complete guide to tourism, real estate, and development</div>
+            
+            <div class="search-container">
+                <input type="text" id="search" placeholder="Search locations...">
+            </div>
+            
+            <div class="filter-container">
+                <div class="filter-buttons" id="category-filters">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">
+                <span>Legend & Categories</span>
+                <i class="fas fa-info-circle" title="Click on map markers for detailed information"></i>
+            </div>
+            <div class="legend" id="legend-container">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">
+                <span>Average Property Prices</span>
+                <i class="fas fa-home"></i>
+            </div>
+            <table class="price-table">
+                <tr>
+                    <th>District/Community</th>
+                    <th>Avg Price (AED/sqft)</th>
+                    <th>Trend</th>
+                </tr>
+                <tr>
+                    <td>Downtown Dubai</td>
+                    <td>≈ 2,800 - 3,500</td>
+                    <td><i class="fas fa-arrow-up" style="color:green"></i></td>
+                </tr>
+                <tr>
+                    <td>Dubai Marina</td>
+                    <td>≈ 2,200 - 2,900</td>
+                    <td><i class="fas fa-arrow-up" style="color:green"></i></td>
+                </tr>
+                <tr>
+                    <td>Palm Jumeirah</td>
+                    <td>≈ 3,500 - 5,000+</td>
+                    <td><i class="fas fa-arrow-up" style="color:green"></i></td>
+                </tr>
+                <tr>
+                    <td>Business Bay</td>
+                    <td>≈ 1,800 - 2,500</td>
+                    <td><i class="fas fa-arrow-up" style="color:green"></i></td>
+                </tr>
+                <tr>
+                    <td>Jumeirah Village Circle</td>
+                    <td>≈ 900 - 1,300</td>
+                    <td><i class="fas fa-arrow-up" style="color:green"></i></td>
+                </tr>
+                <tr>
+                    <td>Dubai Hills</td>
+                    <td>≈ 1,600 - 2,200</td>
+                    <td><i class="fas fa-arrow-up" style="color:green"></i></td>
+                </tr>
+                <tr>
+                    <td>Deira/Bur Dubai</td>
+                    <td>≈ 700 - 1,100</td>
+                    <td><i class="fas fa-arrow-right" style="color:blue"></i></td>
+                </tr>
+                <tr>
+                    <td>Dubai South</td>
+                    <td>≈ 800 - 1,200</td>
+                    <td><i class="fas fa-arrow-up" style="color:green"></i></td>
+                </tr>
+            </table>
+            <div class="info-text">Source: Property Finder, Bayut (2025)</div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">
+                <span>Development Progress</span>
+                <i class="fas fa-hard-hat"></i>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Dubai Creek Harbour</span>
+                    <span>65%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 65%"></div>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Palm Jabal Ali</span>
+                    <span>40%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 40%"></div>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Dubai Islands</span>
+                    <span>35%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 35%"></div>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Mina Rashid</span>
+                    <span>75%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 75%"></div>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>District 2020 (Expo City)</span>
+                    <span>90%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 90%"></div>
+                </div>
+            </div>
+            
+            <div class="info-text">Progress percentages based on latest developer reports and market analysis</div>
+        </div>
+        
+        <div class="section">
+            <button id="downloadCsv" class="download-btn">
+                <i class="fas fa-download"></i> Download Full Data (CSV)
+            </button>
+            
+            <div class="note">
+                <strong>Hosting Instructions:</strong> Upload this HTML file to a GitHub repository and enable GitHub Pages in settings. For local testing, run a local server (e.g., <code>python -m http.server 8000</code>) and open <code>http://localhost:8000</code>.
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+    
+    <script>
+        // Extended data with all requested categories
+        const DATA = [
+            // Tourist Attractions
+            { name: "Burj Khalifa", category: "tourist", lat: 25.197197, lon: 55.274376, rating: "4.8/5", notes: "World's tallest building, observation decks", price: "From AED 169", source: "Visit Dubai" },
+            { name: "The Dubai Fountain", category: "tourist", lat: 25.197433, lon: 55.279278, rating: "4.7/5", notes: "World's largest choreographed fountain system", price: "Free", source: "Visit Dubai" },
+            { name: "Dubai Mall", category: "mall", lat: 25.199511, lon: 55.279537, rating: "4.6/5", notes: "One of the world's largest shopping malls", price: "Varies", source: "Visit Dubai" },
+            { name: "Palm Jumeirah", category: "tourist", lat: 25.113492, lon: 55.138069, rating: "4.5/5", notes: "Artificial archipelago, luxury hotels", price: "Varies", source: "Visit Dubai" },
+            { name: "Burj Al Arab", category: "hotel", lat: 25.141396, lon: 55.185296, rating: "4.7/5", notes: "Luxury hotel, iconic sail-shaped structure", price: "From AED 1,900", source: "Jumeirah" },
+            { name: "Dubai Marina", category: "tourist", lat: 25.079373, lon: 55.139630, rating: "4.4/5", notes: "Artificial canal city, waterfront dining", price: "Free", source: "Visit Dubai" },
+            { name: "Miracle Garden", category: "tourist", lat: 25.060263, lon: 55.240263, rating: "4.3/5", notes: "World's largest natural flower garden", price: "AED 75", source: "Dubai Miracle Garden" },
+            { name: "Global Village", category: "tourist", lat: 25.068752, lon: 55.306830, rating: "4.5/5", notes: "Cultural, entertainment and shopping destination", price: "AED 20", source: "Global Village" },
+            { name: "Dubai Frame", category: "tourist", lat: 25.233191, lon: 55.287384, rating: "4.2/5", notes: "150m tall picture frame, panoramic views", price: "AED 50", source: "Dubai Frame" },
+            { name: "Aquaventure Waterpark", category: "amusement", lat: 25.130899, lon: 55.117699, rating: "4.6/5", notes: "Water park at Atlantis The Palm", price: "AED 299", source: "Atlantis Dubai" },
+
+            // Hospitals
+            { name: "Rashid Hospital", category: "hospital", lat: 25.243650, lon: 55.317810, rating: "4.2/5", notes: "Government hospital, trauma center", price: "Varies", source: "DHA" },
+            { name: "American Hospital Dubai", category: "hospital", lat: 25.235460, lon: 55.313160, rating: "4.5/5", notes: "Private hospital, comprehensive care", price: "Varies", source: "American Hospital" },
+            { name: "Mediclinic City Hospital", category: "hospital", lat: 25.218900, lon: 55.292100, rating: "4.4/5", notes: "Private hospital in Dubai Healthcare City", price: "Varies", source: "Mediclinic" },
+            { name: "Saudi German Hospital", category: "hospital", lat: 25.231500, lon: 55.270400, rating: "4.1/5", notes: "Private hospital, multi-specialty", price: "Varies", source: "SGH Dubai" },
+            { name: "NMC Royal Hospital", category: "hospital", lat: 25.121700, lon: 55.200300, rating: "4.3/5", notes: "Private hospital in DIP", price: "Varies", source: "NMC Healthcare" },
+
+            // Hotels
+            { name: "Atlantis The Palm", category: "hotel", lat: 25.130899, lon: 55.117699, rating: "4.6/5", notes: "Luxury resort with water park", price: "From AED 1,200", source: "Atlantis Dubai" },
+            { name: "JW Marriott Marquis", category: "hotel", lat: 25.187800, lon: 55.262900, rating: "4.5/5", notes: "One of the world's tallest hotels", price: "From AED 700", source: "Marriott" },
+            { name: "Armani Hotel Dubai", category: "hotel", lat: 25.197197, lon: 55.274376, rating: "4.7/5", notes: "Luxury hotel in Burj Khalifa", price: "From AED 1,800", source: "Armani Hotels" },
+            { name: "Raffles Dubai", category: "hotel", lat: 25.223800, lon: 55.327600, rating: "4.6/5", notes: "Pyramid-shaped luxury hotel", price: "From AED 900", source: "Raffles" },
+            { name: "Address Downtown", category: "hotel", lat: 25.196900, lon: 55.279000, rating: "4.7/5", notes: "Luxury hotel with Burj Khalifa views", price: "From AED 1,000", source: "Address Hotels" },
+
+            // Asian Restaurants
+            { name: "Zuma Dubai", category: "restaurant", lat: 25.207600, lon: 55.277800, rating: "4.7/5", notes: "Contemporary Japanese cuisine", price: "AED 400-600", source: "Zuma" },
+            { name: "Hakkasan Dubai", category: "restaurant", lat: 25.197500, lon: 55.279200, rating: "4.6/5", notes: "Modern Cantonese cuisine", price: "AED 350-550", source: "Hakkasan" },
+            { name: "3 Fils", category: "restaurant", lat: 25.075400, lon: 55.142300, rating: "4.8/5", notes: "Asian fusion, popular hidden gem", price: "AED 200-300", source: "3 Fils" },
+            { name: "Pai Thai", category: "restaurant", lat: 25.115200, lon: 55.139800, rating: "4.5/5", notes: "Authentic Thai cuisine", price: "AED 250-400", source: "Jumeirah" },
+            { name: "Long Yin", category: "restaurant", lat: 25.223800, lon: 55.327600, rating: "4.4/5", notes: "Cantonese cuisine at Raffles Dubai", price: "AED 200-350", source: "Raffles" },
+
+            // Bars
+            { name: "Barasti Bar", category: "bar", lat: 25.087500, lon: 55.155500, rating: "4.3/5", notes: "Beach bar with live sports", price: "AED 40-60 beers", source: "Barasti" },
+            { name: "Irish Village", category: "bar", lat: 25.243000, lon: 55.327000, rating: "4.2/5", notes: "Popular Irish pub", price: "AED 45-65 beers", source: "Irish Village" },
+            { name: "At.mosphere", category: "bar", lat: 25.197197, lon: 55.274376, rating: "4.7/5", notes: "Lounge on 122nd floor of Burj Khalifa", price: "AED 120+ cocktails", source: "At.mosphere" },
+            { name: "White Dubai", category: "bar", lat: 25.197500, lon: 55.279200, rating: "4.5/5", notes: "Rooftop nightclub", price: "AED 100+ cocktails", source: "White Dubai" },
+            { name: "360°", category: "bar", lat: 25.141396, lon: 55.185296, rating: "4.6/5", notes: "Seaside lounge at Burj Al Arab", price: "AED 90+ cocktails", source: "Jumeirah" },
+
+            // Date Night Spots
+            { name: "Pierchic", category: "date", lat: 25.115200, lon: 55.139800, rating: "4.7/5", notes: "Over-water fine dining", price: "AED 500+ per person", source: "Jumeirah" },
+            { name: "Dhow Cruise Dinner", category: "date", lat: 25.269800, lon: 55.308000, rating: "4.2/5", notes: "Traditional boat dinner on Dubai Creek", price: "AED 150-250", source: "Various operators" },
+            { name: "Al Hadheerah", category: "date", lat: 24.964300, lon: 55.129900, rating: "4.4/5", notes: "Desert dinner experience", price: "AED 395", source: "Bab Al Shams" },
+            { name: "The Observatory", category: "date", lat: 25.078400, lon: 55.139500, rating: "4.5/5", notes: "Panoramic views of Dubai Marina", price: "AED 250-400", source: "Marriott" },
+            { name: "Thiptara", category: "date", lat: 25.197500, lon: 55.279200, rating: "4.6/5", notes: "Palace Downtown with fountain views", price: "AED 350-550", source: "Palace Downtown" },
+
+            // Malls
+            { name: "Mall of the Emirates", category: "mall", lat: 25.118800, lon: 55.200900, rating: "4.5/5", notes: "Ski Dubai indoor ski resort", price: "Varies", source: "Majid Al Futtaim" },
+            { name: "Ibn Battuta Mall", category: "mall", lat: 25.047700, lon: 55.127400, rating: "4.3/5", notes: "Themed courts based on travels of Ibn Battuta", price: "Varies", source: "Nakheel" },
+            { name: "Dubai Hills Mall", category: "mall", lat: 25.068800, lon: 55.273600, rating: "4.4/5", notes: "Newest large mall with extensive offerings", price: "Varies", source: "Emaar" },
+            { name: "City Centre Mirdif", category: "mall", lat: 25.221900, lon: 55.418300, rating: "4.4/5", notes: "Family-friendly shopping destination", price: "Varies", source: "Majid Al Futtaim" },
+            { name: "The Beach at JBR", category: "mall", lat: 25.083900, lon: 55.142300, rating: "4.3/5", notes: "Open-air shopping with beach access", price: "Varies", source: "Meraas" },
+
+            // Bazaars, Gold and Spice Shops
+            { name: "Gold Souk", category: "bazaar", lat: 25.271100, lon: 55.307500, rating: "4.2/5", notes: "Traditional gold market with hundreds of retailers", price: "Varies", source: "Visit Dubai" },
+            { name: "Spice Souk", category: "bazaar", lat: 25.269800, lon: 55.308000, rating: "4.1/5", notes: "Traditional market for spices, herbs and incense", price: "Varies", source: "Visit Dubai" },
+            { name: "Textile Souk", category: "bazaar", lat: 25.267200, lon: 55.305800, rating: "4.0/5", notes: "Traditional fabric market", price: "Varies", source: "Visit Dubai" },
+            { name: "Dubai Perfume Souk", category: "bazaar", lat: 25.270500, lon: 55.306500, rating: "4.1/5", notes: "Traditional Arabic perfume market", price: "Varies", source: "Visit Dubai" },
+            { name: "Souk Al Bahar", category: "bazaar", lat: 25.196900, lon: 55.279000, rating: "4.3/5", notes: "Modern souk with fountain views", price: "Varies", source: "Emaar" },
+
+            // Amusement Parks
+            { name: "IMG Worlds of Adventure", category: "amusement", lat: 25.098500, lon: 55.270200, rating: "4.4/5", notes: "World's largest indoor theme park", price: "AED 350", source: "IMG Worlds" },
+            { name: "Dubai Parks and Resorts", category: "amusement", lat: 25.023500, lon: 55.136500, rating: "4.3/5", notes: "Theme park complex with Motiongate, Legoland", price: "AED 295-355", source: "Dubai Parks" },
+            { name: "Wild Wadi Waterpark", category: "amusement", lat: 25.141396, lon: 55.185296, rating: "4.5/5", notes: "Water park in front of Burj Al Arab", price: "AED 299", source: "Jumeirah" },
+            { name: "Ski Dubai", category: "amusement", lat: 25.118800, lon: 55.200900, rating: "4.4/5", notes: "Indoor ski resort in Mall of the Emirates", price: "AED 210", source: "Majid Al Futtaim" },
+            { name: "Aventura Parks", category: "amusement", lat: 25.068800, lon: 55.273600, rating: "4.2/5", notes: "Adventure park with ziplines and obstacle courses", price: "AED 120", source: "Aventura" },
+
+            // Desert Camping Spots
+            { name: "Al Qudra Desert", category: "desert", lat: 24.964300, lon: 55.129900, rating: "4.5/5", notes: "Popular desert camping spot near Love Lakes", price: "Free", source: "Visit Dubai" },
+            { name: "Lahbab Desert", category: "desert", lat: 24.852900, lon: 55.548600, rating: "4.4/5", notes: "Red dunes, popular for dune bashing", price: "Free", source: "Visit Dubai" },
+            { name: "Al Marmoom Desert", category: "desert", lat: 24.900000, lon: 55.400000, rating: "4.3/5", notes: "Conservation reserve, camping permitted", price: "Free", source: "Visit Dubai" },
+            { name: "Big Red (Al Hamar)", category: "desert", lat: 24.952900, lon: 55.448600, rating: "4.2/5", notes: "Famous dune for off-roading", price: "Free", source: "Visit Dubai" },
+
+            // Development Projects
+            { name: "Dubai Creek Harbour", category: "development", lat: 25.237700, lon: 55.341000, progress: "65%", notes: "Emaar's mega-development with Dubai Creek Tower", source: "Emaar" },
+            { name: "Palm Jabal Ali", category: "development", lat: 24.950000, lon: 55.020000, progress: "40%", notes: "Second palm-shaped island development", source: "Nakheel" },
+            { name: "Dubai Islands", category: "development", lat: 25.160000, lon: 55.280000, progress: "35%", notes: "Formerly Deira Islands, waterfront living", source: "Nakheel" },
+            { name: "Mina Rashid", category: "development", lat: 25.255000, lon: 55.305000, progress: "75%", notes: "Waterfront development with cruise terminal", source: "DP World" },
+            { name: "Dubai Maritime City", category: "development", lat: 25.266600, lon: 55.265900, progress: "60%", notes: "Maritime hub with commercial and residential", source: "Dubai Maritime City" },
+            { name: "Mina Al Habtoor", category: "development", lat: 25.235000, lon: 55.270000, progress: "80%", notes: "Luxury waterfront development", source: "Al Habtoor" },
+            { name: "District 2020", category: "development", lat: 25.050000, lon: 55.220000, progress: "90%", notes: "Expo 2020 legacy project, sustainable city", source: "Expo 2020" },
+            { name: "Dubai South", category: "development", lat: 24.892800, lon: 55.161900, progress: "70%", notes: "Aerotropolis around Al Maktoum Airport", source: "Dubai South" },
+
+            // Sobha Projects
+            { name: "Sobha Hartland", category: "sobha", lat: 25.177121, lon: 55.307430, progress: "85%", notes: "Waterfront community with villas and apartments", source: "Sobha" },
+            { name: "Sobha Creek Vistas", category: "sobha", lat: 25.198200, lon: 55.307000, progress: "60%", notes: "Tower development in Dubai Creek Harbour", source: "Sobha" },
+            { name: "Sobha Hartland 2", category: "sobha", lat: 25.181000, lon: 55.304000, progress: "45%", notes: "Second phase of Sobha Hartland", source: "Sobha" },
+            { name: "Sobha Sea Haven", category: "sobha", lat: 25.091200, lon: 55.142300, progress: "30%", notes: "Luxury tower in Dubai Harbour", source: "Sobha" },
+            { name: "Sobha One", category: "sobha", lat: 25.182300, lon: 55.307900, progress: "Handed Over", notes: "Luxury residential tower in Mohammed Bin Rashid City", source: "Sobha" },
+            { name: "Sobha Greens", category: "sobha", lat: 25.162000, lon: 55.240000, progress: "Handed Over", notes: "Residential community near Al Khail Road", source: "Sobha" },
+            { name: "Sobha Mirage", category: "sobha", lat: 25.175000, lon: 55.302000, progress: "Handed Over", notes: "Townhouses in Sobha Hartland", source: "Sobha" },
+
+            // Residential Communities
+            { name: "Downtown Dubai", category: "residential", lat: 25.197200, lon: 55.274400, price: "≈ 2,800 - 3,500 AED/sqft", notes: "Luxury urban living near Burj Khalifa", source: "Property Finder" },
+            { name: "Dubai Marina", category: "residential", lat: 25.079373, lon: 55.139630, price: "≈ 2,200 - 2,900 AED/sqft", notes: "Waterfront high-rise community", source: "Property Finder" },
+            { name: "Palm Jumeirah", category: "residential", lat: 25.113492, lon: 55.138069, price: "≈ 3,500 - 5,000+ AED/sqft", notes: "Luxury villas and apartments on artificial island", source: "Property Finder" },
+            { name: "Jumeirah Village Circle", category: "residential", lat: 25.036300, lon: 55.196300, price: "≈ 900 - 1,300 AED/sqft", notes: "Affordable community with green spaces", source: "Property Finder" },
+            { name: "Business Bay", category: "residential", lat: 25.185300, lon: 55.262400, price: "≈ 1,800 - 2,500 AED/sqft", notes: "Central business district with residential towers", source: "Property Finder" },
+            { name: "Dubai Hills", category: "residential", lat: 25.068800, lon: 55.273600, price: "≈ 1,600 - 2,200 AED/sqft", notes: "Master-planned community with golf course", source: "Property Finder" },
+            { name: "Al Barsha", category:
